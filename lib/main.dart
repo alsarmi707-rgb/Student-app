@@ -97,4 +97,60 @@ class _HomeState extends State<Home> {
     if (ok != true || name.trim().isEmpty) return;
     change(() {
       if (isTask) {
-        tasks.add({'name': na
+        tasks.add({'name': name.trim(), 'note': note, 'done': false});
+      } else {
+        classes.add({'name': name.trim(), 'note': note, 'day': day});
+        classes.sort((a, b) => (a['day'] as int).compareTo(b['day'] as int));
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final list = tab == 0 ? tasks : classes;
+    return Scaffold(
+      appBar: AppBar(title: const Text('رفيق الطالب')),
+      body: prefs == null
+          ? const Center(child: CircularProgressIndicator())
+          : list.isEmpty
+              ? const Center(child: Text('لا يوجد شيء بعد، اضغط + للإضافة'))
+              : ListView.builder(
+                  padding: const EdgeInsets.only(bottom: 90),
+                  itemCount: list.length,
+                  itemBuilder: (context, i) {
+                    final item = list[i];
+                    return ListTile(
+                      leading: tab == 0
+                          ? Checkbox(
+                              value: item['done'],
+                              onChanged: (v) => change(() => item['done'] = v),
+                            )
+                          : const Icon(Icons.school),
+                      title: Text(
+                        item['name'],
+                        style: item['done'] == true
+                            ? const TextStyle(decoration: TextDecoration.lineThrough)
+                            : null,
+                      ),
+                      subtitle: Text(tab == 0 ? item['note'] : '${days[item['day']]} • ${item['note']}'),
+                      trailing: IconButton(
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: () => change(() => list.removeAt(i)),
+                      ),
+                    );
+                  },
+                ),
+      floatingActionButton: prefs == null
+          ? null
+          : FloatingActionButton(onPressed: add, child: const Icon(Icons.add)),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: tab,
+        onDestinationSelected: (i) => setState(() => tab = i),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.checklist), label: 'المهام'),
+          NavigationDestination(icon: Icon(Icons.calendar_month), label: 'الجدول'),
+        ],
+      ),
+    );
+  }
+}
